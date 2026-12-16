@@ -768,5 +768,337 @@
   }
   document.addEventListener('DOMContentLoaded', renderUserLoginState);
 </script>
+<!-- SUPER TOPUP: Wallet, Add Fund, My Codes, Account & Google Login Flow -->
+<div id="superFeatureModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.65); z-index:9999; align-items:center; justify-content:center; padding:14px;">
+  <div style="background:#fff; color:#0f172a; width:100%; max-width:440px; border-radius:16px; overflow:hidden; box-shadow:0 20px 40px rgba(0,0,0,0.3);">
+    <div style="background:#1d4ed8; color:#fff; padding:12px 16px; display:flex; justify-content:space-between; align-items:center;">
+      <strong id="superModalTitle">SUPER TOPUP</strong>
+      <button type="button" onclick="closeSuperFeatureModal()" style="background:rgba(255,255,255,0.2); color:#fff; border:none; border-radius:8px; padding:4px 10px; cursor:pointer; font-weight:700;">✕</button>
+    </div>
+
+    <div style="display:grid; grid-template-columns:repeat(3,1fr); background:#eff6ff; border-bottom:1px solid #dbeafe;">
+      <button type="button" onclick="switchSuperTab('fund')" id="tabBtnFund" style="padding:10px 6px; border:none; background:transparent; font-weight:700; font-size:12px; cursor:pointer;">Add Fund</button>
+      <button type="button" onclick="switchSuperTab('codes')" id="tabBtnCodes" style="padding:10px 6px; border:none; background:transparent; font-weight:700; font-size:12px; cursor:pointer;">My Codes</button>
+      <button type="button" onclick="switchSuperTab('account')" id="tabBtnAccount" style="padding:10px 6px; border:none; background:transparent; font-weight:700; font-size:12px; cursor:pointer;">Account</button>
+    </div>
+
+    <div style="padding:16px; max-height:75vh; overflow-y:auto;">
+      <!-- Add Fund -->
+      <div id="superTabFund">
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px; margin-bottom:12px;">
+          <div style="font-size:12px; color:#64748b;">বর্তমান ওয়ালেট ব্যালেন্স</div>
+          <div id="superWalletDisplay" style="font-size:22px; font-weight:800; color:#1d4ed8;">৳0.00</div>
+        </div>
+        <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">টাকার পরিমাণ (BDT)</label>
+        <input id="addFundAmount" type="number" min="10" placeholder="যেমন: 100" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:10px; margin-bottom:10px; font-size:14px;">
+        <button type="button" onclick="handleAddFund()" style="width:100%; background:#2563eb; color:#fff; border:none; padding:11px; border-radius:10px; font-weight:700; cursor:pointer;">Click Here To Add Money</button>
+      </div>
+
+      <!-- My Codes (Redeem Code) -->
+      <div id="superTabCodes" style="display:none;">
+        <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">Redeem Code দিন</label>
+        <input id="redeemCodeInput" type="text" placeholder="যেমন: SUPER50 বা TOPUP100" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:10px; margin-bottom:10px; font-size:14px; text-transform:uppercase;">
+        <button type="button" onclick="handleRedeemCode()" style="width:100%; background:#16a34a; color:#fff; border:none; padding:11px; border-radius:10px; font-weight:700; cursor:pointer; margin-bottom:12px;">Redeem Code</button>
+        <div id="redeemedListBox" style="font-size:12px; color:#475569; background:#f8fafc; padding:10px; border-radius:10px;">কোনো রিডিম কোড ব্যবহার করা হয়নি।</div>
+      </div>
+
+      <!-- Account -->
+      <div id="superTabAccount" style="display:none;">
+        <div id="superAccountInfo" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px; margin-bottom:12px; font-size:13px;"></div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" onclick="closeSuperFeatureModal(); if(typeof startGoogleLoginFlow==='function') startGoogleLoginFlow();" style="flex:1; background:#0f9d58; color:#fff; border:none; padding:10px; border-radius:10px; font-weight:700; cursor:pointer;">Continue with Google</button>
+          <button type="button" onclick="handleSuperLogout()" style="flex:1; background:#dc2626; color:#fff; border:none; padding:10px; border-radius:10px; font-weight:700; cursor:pointer;">Logout</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Google Sign-In Flow Modal -->
+<div id="googleFlowModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.7); z-index:10000; align-items:center; justify-content:center; padding:14px;">
+  <div style="background:#fff; color:#0f172a; width:100%; max-width:390px; border-radius:18px; overflow:hidden; box-shadow:0 22px 45px rgba(0,0,0,0.35);">
+    <div style="padding:14px 16px; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center;">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span style="font-weight:800; font-size:15px; color:#2563eb;">G</span>
+        <strong style="font-size:14px;">Sign in with Google</strong>
+      </div>
+      <button type="button" onclick="closeGoogleFlowModal()" style="background:#f1f5f9; color:#334155; border:none; border-radius:8px; padding:4px 9px; cursor:pointer; font-weight:700;">✕</button>
+    </div>
+
+    <div id="gStepChoose" style="padding:14px 16px;">
+      <div style="font-size:16px; font-weight:700; margin-bottom:2px;">Choose an account</div>
+      <div style="font-size:12px; color:#64748b; margin-bottom:12px;">to continue to <strong>SUPER TOPUP</strong></div>
+
+      <div id="gAccountList" style="display:flex; flex-direction:column; gap:8px; max-height:260px; overflow-y:auto;"></div>
+
+      <button type="button" onclick="showCustomGmailInput()" style="margin-top:10px; width:100%; text-align:left; background:#f8fafc; border:1px dashed #cbd5e1; padding:10px 12px; border-radius:10px; font-size:13px; font-weight:600; color:#2563eb; cursor:pointer;">
+        + Use another Gmail account
+      </button>
+
+      <div id="customGmailBox" style="display:none; margin-top:10px;">
+        <input id="customGmailName" type="text" placeholder="আপনার নাম (যেমন: Rabbi)" style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:6px; font-size:13px;">
+        <input id="customGmailAddr" type="email" placeholder="example@gmail.com" style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:8px; font-size:13px;">
+        <button type="button" onclick="selectCustomGmail()" style="width:100%; background:#2563eb; color:#fff; border:none; padding:9px; border-radius:8px; font-weight:700; cursor:pointer;">Next</button>
+      </div>
+    </div>
+
+    <div id="gStepConfirm" style="display:none; padding:16px;">
+      <div style="font-size:15px; font-weight:700; margin-bottom:10px;">Sign in to SUPER TOPUP</div>
+      <div id="gSelectedPreview" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px; margin-bottom:12px; font-size:13px;"></div>
+      <p style="font-size:12px; color:#64748b; line-height:1.5; margin-bottom:14px;">
+        Continue চাপলে আপনার অ্যাকাউন্ট তথ্য দিয়ে SUPER TOPUP প্রোফাইল তৈরি/লগিন হবে।
+      </p>
+      <div style="display:flex; gap:10px;">
+        <button type="button" onclick="backToChooseAccount()" style="flex:1; background:#e2e8f0; color:#0f172a; border:none; padding:10px; border-radius:10px; font-weight:700; cursor:pointer;">Back</button>
+        <button type="button" onclick="confirmGoogleContinue()" style="flex:1; background:#2563eb; color:#fff; border:none; padding:10px; border-radius:10px; font-weight:700; cursor:pointer;">Continue</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const GOOGLE_CLIENT_ID = '';
+  const WALLET_KEY = 'superTopupWallet';
+  const CODES_KEY = 'superTopupRedeemedCodes';
+  const SAVED_ACCOUNTS_KEY = 'superTopupSavedGmails';
+  const PROMO_CODES = { 'SUPER50': 50, 'TOPUP100': 100, 'DIAMOND20': 20 };
+  let pendingGoogleAccount = null;
+
+  function getWallet() {
+    return parseFloat(localStorage.getItem(WALLET_KEY) || '0') || 0;
+  }
+  function setWallet(val) {
+    const clean = Math.max(0, Number(val) || 0);
+    localStorage.setItem(WALLET_KEY, String(clean));
+    refreshSuperUI();
+  }
+
+  window.openSuperFeatureModal = function(tabName) {
+    const modal = document.getElementById('superFeatureModal');
+    if (!modal) return;
+    modal.style.display = 'flex';
+    switchSuperTab(tabName || 'fund');
+    refreshSuperUI();
+  };
+
+  window.closeSuperFeatureModal = function() {
+    const modal = document.getElementById('superFeatureModal');
+    if (modal) modal.style.display = 'none';
+  };
+
+  window.switchSuperTab = function(tabName) {
+    ['fund', 'codes', 'account'].forEach(function(t) {
+      const box = document.getElementById('superTab' + t.charAt(0).toUpperCase() + t.slice(1));
+      const btn = document.getElementById('tabBtn' + t.charAt(0).toUpperCase() + t.slice(1));
+      if (box) box.style.display = (t === tabName) ? 'block' : 'none';
+      if (btn) {
+        btn.style.background = (t === tabName) ? '#2563eb' : 'transparent';
+        btn.style.color = (t === tabName) ? '#fff' : '#1e293b';
+      }
+    });
+    const titles = { fund: 'Add Fund & Wallet', codes: 'My Codes (Redeem)', account: 'My Account' };
+    const titleEl = document.getElementById('superModalTitle');
+    if (titleEl) titleEl.textContent = titles[tabName] || 'SUPER TOPUP';
+  };
+
+  window.handleAddFund = function() {
+    const input = document.getElementById('addFundAmount');
+    const amt = parseFloat(input && input.value);
+    if (!amt || amt <= 0) {
+      alert('সঠিক টাকার পরিমাণ লিখুন।');
+      return;
+    }
+    setWallet(getWallet() + amt);
+    if (input) input.value = '';
+    alert('ওয়ালেটে ৳' + amt + ' যুক্ত হয়েছে!');
+  };
+
+  window.handleRedeemCode = function() {
+    const input = document.getElementById('redeemCodeInput');
+    const code = ((input && input.value) || '').trim().toUpperCase();
+    if (!code) {
+      alert('একটি রিডিম কোড লিখুন।');
+      return;
+    }
+    const used = JSON.parse(localStorage.getItem(CODES_KEY) || '[]');
+    if (used.includes(code)) {
+      alert('এই কোডটি ইতিমধ্যে ব্যবহার করা হয়েছে।');
+      return;
+    }
+    if (!PROMO_CODES[code]) {
+      alert('কোডটি সঠিক নয়। টেস্ট করতে SUPER50 বা TOPUP100 ব্যবহার করতে পারেন।');
+      return;
+    }
+    const bonus = PROMO_CODES[code];
+    used.push(code);
+    localStorage.setItem(CODES_KEY, JSON.stringify(used));
+    setWallet(getWallet() + bonus);
+    if (input) input.value = '';
+    alert('কোড রিডিম সফল! ওয়ালেটে ৳' + bonus + ' যুক্ত হয়েছে।');
+  };
+
+  window.handleSuperLogout = function() {
+    localStorage.removeItem('superTopupUser');
+    if (typeof renderUserLoginState === 'function') renderUserLoginState();
+    refreshSuperUI();
+    alert('আপনি লগআউট হয়েছেন।');
+  };
+
+  function getSavedAccounts() {
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(SAVED_ACCOUNTS_KEY) || '[]'); } catch (e) {}
+    if (!Array.isArray(list) || list.length === 0) {
+      list = [
+        { name: 'User Account 1', email: 'user1@gmail.com' },
+        { name: 'User Account 2', email: 'user2@gmail.com' }
+      ];
+    }
+    return list;
+  }
+
+  window.startGoogleLoginFlow = function() {
+    if (GOOGLE_CLIENT_ID && window.google && google.accounts && google.accounts.oauth2) {
+      const tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: GOOGLE_CLIENT_ID,
+        scope: 'openid profile email',
+        callback: function(resp) {
+          if (resp && resp.access_token) {
+            fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+              headers: { Authorization: 'Bearer ' + resp.access_token }
+            })
+            .then(function(r) { return r.json(); })
+            .then(function(info) { completeAccountLogin(info.name || 'Google User', info.email || ''); })
+            .catch(function() { openAccountChooserModal(); });
+          }
+        }
+      });
+      tokenClient.requestAccessToken({ prompt: 'select_account' });
+      return;
+    }
+    openAccountChooserModal();
+  };
+
+  function openAccountChooserModal() {
+    const modal = document.getElementById('googleFlowModal');
+    if (!modal) return;
+    modal.style.display = 'flex';
+    backToChooseAccount();
+    renderAccountList();
+  }
+
+  window.closeGoogleFlowModal = function() {
+    const modal = document.getElementById('googleFlowModal');
+    if (modal) modal.style.display = 'none';
+  };
+
+  window.backToChooseAccount = function() {
+    document.getElementById('gStepChoose').style.display = 'block';
+    document.getElementById('gStepConfirm').style.display = 'none';
+  };
+
+  window.showCustomGmailInput = function() {
+    document.getElementById('customGmailBox').style.display = 'block';
+  };
+
+  function renderAccountList() {
+    const box = document.getElementById('gAccountList');
+    if (!box) return;
+    const accounts = getSavedAccounts();
+    box.innerHTML = '';
+    accounts.forEach(function(acc) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.style.cssText = 'display:flex; align-items:center; gap:10px; width:100%; text-align:left; background:#fff; border:1px solid #e2e8f0; padding:10px 12px; border-radius:12px; cursor:pointer;';
+      btn.innerHTML =
+        '<div style="width:34px; height:34px; border-radius:999px; background:#2563eb; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700;">' +
+          (acc.name || 'G').charAt(0).toUpperCase() +
+        '</div>' +
+        '<div>' +
+          '<div style="font-size:13px; font-weight:700; color:#0f172a;">' + acc.name + '</div>' +
+          '<div style="font-size:12px; color:#64748b;">' + acc.email + '</div>' +
+        '</div>';
+      btn.onclick = function() { openConfirmStep(acc.name, acc.email); };
+      box.appendChild(btn);
+    });
+  }
+
+  function openConfirmStep(name, email) {
+    pendingGoogleAccount = { name: name, email: email };
+    document.getElementById('gStepChoose').style.display = 'none';
+    document.getElementById('gStepConfirm').style.display = 'block';
+    document.getElementById('gSelectedPreview').innerHTML =
+      '<div><strong>Name:</strong> ' + name + '</div>' +
+      '<div><strong>Gmail:</strong> ' + email + '</div>';
+  }
+
+  window.selectCustomGmail = function() {
+    const name = ((document.getElementById('customGmailName').value) || '').trim() || 'Google User';
+    const email = ((document.getElementById('customGmailAddr').value) || '').trim();
+    if (!email || !email.includes('@')) {
+      alert('সঠিক একটি Gmail ঠিকানা লিখুন।');
+      return;
+    }
+    const current = getSavedAccounts();
+    if (!current.some(function(x) { return x.email.toLowerCase() === email.toLowerCase(); })) {
+      current.unshift({ name: name, email: email });
+      localStorage.setItem(SAVED_ACCOUNTS_KEY, JSON.stringify(current));
+    }
+    openConfirmStep(name, email);
+  };
+
+  window.confirmGoogleContinue = function() {
+    if (!pendingGoogleAccount) return;
+    completeAccountLogin(pendingGoogleAccount.name, pendingGoogleAccount.email);
+  };
+
+  function completeAccountLogin(name, email) {
+    let existing = {};
+    try { existing = JSON.parse(localStorage.getItem('superTopupUser') || '{}'); } catch (e) {}
+    const updatedUser = Object.assign({}, existing, {
+      name: name,
+      gmail: email,
+      provider: 'google',
+      loggedInAt: new Date().toISOString()
+    });
+    localStorage.setItem('superTopupUser', JSON.stringify(updatedUser));
+    closeGoogleFlowModal();
+    if (typeof renderUserLoginState === 'function') renderUserLoginState();
+    refreshSuperUI();
+    openSuperFeatureModal('account');
+  }
+
+  function refreshSuperUI() {
+    const walletText = '৳' + getWallet().toFixed(2);
+    const wEl = document.getElementById('superWalletDisplay');
+    if (wEl) wEl.textContent = walletText;
+
+    const used = JSON.parse(localStorage.getItem(CODES_KEY) || '[]');
+    const listBox = document.getElementById('redeemedListBox');
+    if (listBox) {
+      listBox.innerHTML = used.length
+        ? '<strong>ব্যবহৃত কোড:</strong> ' + used.join(', ')
+        : 'কোনো রিডিম কোড ব্যবহার করা হয়নি।';
+    }
+
+    let user = null;
+    try { user = JSON.parse(localStorage.getItem('superTopupUser') || 'null'); } catch (e) {}
+    const accBox = document.getElementById('superAccountInfo');
+    if (accBox) {
+      accBox.innerHTML = user
+        ? '<p><strong>Name:</strong> ' + (user.name || '-') + '</p><p><strong>Gmail:</strong> ' + (user.gmail || '-') + '</p><p><strong>Wallet:</strong> ' + walletText + '</p>'
+        : '<p>আপনি এখনো লগিন করেননি।</p><p><strong>Wallet:</strong> ' + walletText + '</p>';
+    }
+
+    const hdrBtn = document.getElementById('headerLoginBtn');
+    if (hdrBtn) {
+      hdrBtn.textContent = (user && user.gmail) ? (user.phone || user.name || 'Account') + ' (' + walletText + ')' : 'Login (' + walletText + ')';
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', refreshSuperUI);
+  setTimeout(refreshSuperUI, 300);
+})();
+</script>
 </body>
 </html>
