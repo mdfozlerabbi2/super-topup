@@ -1100,5 +1100,348 @@
   setTimeout(refreshSuperUI, 300);
 })();
 </script>
+    <!-- BOOYAH-style Step 3 Payment Cards, Rules & Bottom Nav -->
+<style>
+  #booyahStep3Panel {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 16px;
+    margin: 14px auto;
+    max-width: 680px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  }
+  .b3-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .b3-badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    background: #2563eb;
+    color: #fff;
+    font-weight: 800;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .b3-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .b3-pay-card {
+    border: 2px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 12px;
+    background: #fff;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.2s ease;
+    text-align: center;
+  }
+  .b3-pay-card.active {
+    border-color: #2563eb;
+    background: #f8faff;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.14);
+  }
+  .b3-pay-card.active::after {
+    content: "✓";
+    position: absolute;
+    top: 0;
+    right: 0;
+    background: #2563eb;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-bottom-left-radius: 10px;
+    border-top-right-radius: 11px;
+  }
+  .b3-card-title {
+    font-weight: 800;
+    font-size: 14px;
+    color: #0f172a;
+    margin: 6px 0 2px;
+  }
+  .b3-card-sub {
+    font-size: 12px;
+    color: #64748b;
+    font-weight: 600;
+  }
+  .b3-info-line {
+    font-size: 13px;
+    color: #334155;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .b3-refresh-btn {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    border-radius: 8px;
+    padding: 3px 8px;
+    cursor: pointer;
+    font-weight: 700;
+  }
+  .b3-buy-btn {
+    width: 100%;
+    border: none;
+    border-radius: 10px;
+    padding: 13px;
+    font-size: 15px;
+    font-weight: 800;
+    color: #fff;
+    background: #2563eb;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+  .b3-rules-box {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 16px;
+    margin: 14px auto 84px;
+    max-width: 680px;
+  }
+  .b3-rules-box h4 {
+    margin: 0 0 10px;
+    font-size: 15px;
+    color: #0f172a;
+  }
+  .b3-rules-box p {
+    margin: 0 0 10px;
+    font-size: 13px;
+    color: #334155;
+    line-height: 1.55;
+  }
+  #booyahBottomNav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #ffffff;
+    border-top: 1px solid #e2e8f0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    z-index: 9990;
+    padding: 6px 4px;
+  }
+  #booyahBottomNav button {
+    background: transparent;
+    border: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #475569;
+    cursor: pointer;
+    padding: 4px 2px;
+  }
+  #booyahBottomNav button.active-nav {
+    color: #2563eb;
+  }
+</style>
+
+<div id="booyahStep3Panel">
+  <div class="b3-header">
+    <span class="b3-badge">3</span>
+    <strong style="font-size:17px; color:#0f172a;">Payment Methods</strong>
+  </div>
+
+  <div class="b3-grid">
+    <div id="b3CardWallet" class="b3-pay-card" onclick="selectBooyahPayMethod('wallet')">
+      <div style="font-size:24px;">👛</div>
+      <div class="b3-card-title">ওয়ালেট (Wallet)</div>
+      <div id="b3WalletSub" class="b3-card-sub">Wallet Pay (৳0)</div>
+    </div>
+
+    <div id="b3CardInstant" class="b3-pay-card active" onclick="selectBooyahPayMethod('instant')">
+      <div style="font-size:13px; font-weight:800;">
+        <span style="color:#e2136e;">bKash</span> ·
+        <span style="color:#f36f21;">নগদ</span> ·
+        <span style="color:#8c2d8f;">রকেট</span>
+      </div>
+      <div class="b3-card-title">Auto / Instant Pay</div>
+      <div class="b3-card-sub">Instant Pay</div>
+    </div>
+  </div>
+
+  <div id="b3ManualFields" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px; margin-bottom:10px;">
+    <div style="font-size:12px; font-weight:700; color:#0f172a; margin-bottom:8px;">
+      পেমেন্ট তথ্য দিন (bKash / Nagad / Rocket):
+    </div>
+    <input id="b3SenderNumber" type="text" placeholder="যে নম্বর থেকে টাকা পাঠিয়েছেন (যেমন: 018XXXXXXXX)" style="width:100%; padding:9px 11px; border:1px solid #cbd5e1; border-radius:9px; margin-bottom:8px; font-size:13px;">
+    <input id="b3TrxId" type="text" placeholder="Transaction ID (যেমন: 9H7G6F5D)" style="width:100%; padding:9px 11px; border:1px solid #cbd5e1; border-radius:9px; font-size:13px;">
+  </div>
+
+  <div class="b3-info-line">
+    <span>ⓘ আপনার অ্যাকাউন্ট ব্যালেন্স</span>
+    <strong id="b3BalanceText" style="color:#16a34a;">৳0</strong>
+    <button type="button" class="b3-refresh-btn" onclick="syncBooyahStep3UI()" title="Refresh Balance">↻</button>
+  </div>
+
+  <div class="b3-info-line">
+    <span>ⓘ প্রোডাক্ট কিনতে আপনার প্রয়োজন</span>
+    <strong id="b3NeedText" style="color:#dc2626;">৳0</strong>
+    <span>।</span>
+  </div>
+
+  <button type="button" class="b3-buy-btn" onclick="handleBooyahBuyNow()">BUY NOW</button>
+</div>
+
+<div class="b3-rules-box">
+  <h4>Rules &amp; Conditions</h4>
+  <p>শুধুমাত্র Bangladesh সার্ভারে ID Code দিয়ে টপ আপ হবে।</p>
+  <p>Player ID Code ভুল দিয়ে Diamond না পেলে SUPER TOPUP কর্তৃপক্ষ দায়ী নয়।</p>
+  <p>Order কমপ্লিট হওয়ার পরেও আইডিতে ডায়মন্ড না গেলে চেক করার জন্য ID Pass বা অর্ডার নম্বর দিতে হবে। অর্ডার হিস্টোরি দেখে সাপোর্টে যোগাযোগ করবেন।</p>
+</div>
+
+<nav id="booyahBottomNav" aria-label="Bottom Navigation">
+  <button type="button" class="active-nav" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+    <span>🏠</span>
+    <span>Home</span>
+  </button>
+  <button type="button" onclick="if(typeof openSuperFeatureModal==='function') openSuperFeatureModal('fund')">
+    <span>➕</span>
+    <span>Add Fund</span>
+  </button>
+  <button type="button" onclick="document.getElementById('step3OrderHistoryBox')?.scrollIntoView({behavior:'smooth'})">
+    <span>🧾</span>
+    <span>My Orders</span>
+  </button>
+  <button type="button" onclick="if(typeof openSuperFeatureModal==='function') openSuperFeatureModal('codes')">
+    <span>🎟️</span>
+    <span>My Codes</span>
+  </button>
+  <button type="button" onclick="if(typeof openSuperFeatureModal==='function') openSuperFeatureModal('account')">
+    <span>👤</span>
+    <span>Account</span>
+  </button>
+</nav>
+
+<script>
+(function() {
+  const WALLET_KEY = 'superTopupWallet';
+  const ORDERS_KEY = 'superTopupOrders';
+  const SUPPORT_WA = '8801823742849';
+  let currentPayMode = 'instant';
+  let currentNeedPrice = 0;
+  let currentPkgName = '';
+
+  function getWalletVal() {
+    return parseFloat(localStorage.getItem(WALLET_KEY) || '0') || 0;
+  }
+  function setWalletVal(val) {
+    localStorage.setItem(WALLET_KEY, String(Math.max(0, Number(val) || 0)));
+  }
+
+  window.selectBooyahPayMethod = function(mode) {
+    currentPayMode = mode;
+    const wCard = document.getElementById('b3CardWallet');
+    const iCard = document.getElementById('b3CardInstant');
+    const manBox = document.getElementById('b3ManualFields');
+    if (wCard) wCard.classList.toggle('active', mode === 'wallet');
+    if (iCard) iCard.classList.toggle('active', mode === 'instant');
+    if (manBox) manBox.style.display = (mode === 'instant') ? 'block' : 'none';
+  };
+
+  window.syncBooyahStep3UI = function() {
+    const bal = getWalletVal();
+    const balStr = '৳' + (Number.isInteger(bal) ? bal : bal.toFixed(2));
+    const needStr = '৳' + (Number.isInteger(currentNeedPrice) ? currentNeedPrice : currentNeedPrice.toFixed(2));
+
+    const wSub = document.getElementById('b3WalletSub');
+    const bText = document.getElementById('b3BalanceText');
+    const nText = document.getElementById('b3NeedText');
+    if (wSub) wSub.textContent = 'Wallet Pay (' + balStr + ')';
+    if (bText) bText.textContent = balStr;
+    if (nText) nText.textContent = needStr;
+  };
+
+  document.addEventListener('click', function(e) {
+    const card = e.target.closest('div, button, a');
+    if (card && card.textContent && card.textContent.includes('Diamond') && card.textContent.includes('৳') && card.textContent.length < 120) {
+      const m = card.innerText.match(/৳\s*([0-9]+(?:\.[0-9]+)?)/);
+      const price = m ? parseFloat(m[1]) : 0;
+      if (price > 0) {
+        const lines = card.innerText.split('\n').map(s => s.trim()).filter(Boolean);
+        currentPkgName = lines.find(l => l.includes('Diamond')) || 'Diamond Pack';
+        currentNeedPrice = price;
+        syncBooyahStep3UI();
+      }
+    }
+  });
+
+  window.handleBooyahBuyNow = function() {
+    const uidInput = document.querySelector('input[placeholder*="UID"], input[placeholder*="uid"]');
+    const uid = uidInput ? uidInput.value.trim() : '';
+    if (!uid) {
+      alert('অনুগ্রহ করে Player UID লিখুন।');
+      return;
+    }
+    if (!currentNeedPrice || currentNeedPrice <= 0) {
+      alert('অনুগ্রহ করে ওপর থেকে একটি প্যাকেজ সিলেক্ট করুন।');
+      return;
+    }
+
+    const bal = getWalletVal();
+    let methodLabel = 'bKash/Nagad/Rocket (Instant Pay)';
+    let senderPhone = '';
+    let trxId = '';
+
+    if (currentPayMode === 'wallet') {
+      if (bal < currentNeedPrice) {
+        alert('ওয়ালেটে পর্যাপ্ত ব্যালেন্স নেই! Add Fund থেকে টাকা যুক্ত করুন।');
+        return;
+      }
+      setWalletVal(bal - currentNeedPrice);
+      methodLabel = 'Wallet Pay';
+    } else {
+      const sInp = document.getElementById('b3SenderNumber');
+      const tInp = document.getElementById('b3TrxId');
+      senderPhone = sInp ? sInp.value.trim() : '';
+      trxId = tInp ? tInp.value.trim() : '';
+      if (!senderPhone || !trxId) {
+        alert('অনুগ্রহ করে যে নম্বর থেকে টাকা পাঠিয়েছেন এবং Transaction ID লিখুন।');
+        return;
+      }
+    }
+
+    let orders = [];
+    try { orders = JSON.parse(localStorage.getItem(ORDERS_KEY) || '[]'); } catch (e) {}
+    orders.unshift({
+      pkg: currentPkgName,
+      price: currentNeedPrice,
+      uid: uid,
+      phone: senderPhone,
+      trx: trxId,
+      method: methodLabel,
+      time: new Date().toLocaleString()
+    });
+    localStorage.setItem(ORDERS_KEY, JSON.stringify(orders.slice(0, 20)));
+    syncBooyahStep3UI();
+
+    const msg = encodeURIComponent(
+      `SUPER TOPUP Order:\nPackage: ${currentPkgName} (৳${currentNeedPrice})\nPlayer UID: ${uid}\nMethod: ${methodLabel}\nSender: ${senderPhone || 'N/A'}\nTrxID: ${trxId || 'Wallet'}`
+    );
+    if (confirm('অর্ডার রিকোয়েস্ট সেভ হয়েছে! WhatsApp-এ অর্ডার পাঠাতে চান?')) {
+      window.open(`https://wa.me/${SUPPORT_WA}?text=${msg}`, '_blank');
+    }
+  };
+
+  document.addEventListener('DOMContentLoaded', syncBooyahStep3UI);
+  setTimeout(syncBooyahStep3UI, 400);
+})();
+</script>
 </body>
 </html>
