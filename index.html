@@ -718,5 +718,113 @@
     renderPackages();
     renderAllUI();
   </script>
+  <!-- SUPER TOPUP: Firebase Google Auth + Phone Number Helper -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+  import {
+    getAuth,
+    GoogleAuthProvider,
+    signInWithPopup,
+    signOut,
+    onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAYPVPQXuWcGDFm8e1eLlJz4PQTqph4",
+    authDomain: "super-topup-b93d8.firebaseapp.com",
+    projectId: "super-topup-b93d8",
+    storageBucket: "super-topup-b93d8.firebasestorage.app",
+    messagingSenderId: "742963304405",
+    appId: "1:742963304405:web:899a62d38ea1e80734",
+    measurementId: "G-ZPBQD78KSQ"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
+
+  function saveUserSession(user, extraPhone) {
+    const existing = JSON.parse(localStorage.getItem("superTopupUser") || "null") || {};
+    const updated = {
+      name: (user && user.displayName) || existing.name || "Player",
+      gmail: (user && user.email) || existing.gmail || "",
+      uid: (user && user.uid) || existing.uid || "",
+      phone: extraPhone || existing.phone || ""
+    };
+    localStorage.setItem("superTopupUser", JSON.stringify(updated));
+    if (typeof renderAllUI === "function") renderAllUI();
+  }
+
+  window.firebaseGoogleSignIn = async function () {
+    try {
+      const result = await signInWithPopup(auth, provider);
+      const user = result.user;
+      if (user) {
+        saveUserSession(user);
+        if (typeof vidCloseLogin === "function") vidCloseLogin();
+        if (typeof vidCloseChooser === "function") vidCloseChooser();
+      }
+    } catch (err) {
+      alert("Google Sign-In Error: " + (err && err.message ? err.message : err));
+    }
+  };
+
+  window.firebaseGoogleSignOut = async function () {
+    try {
+      await signOut(auth);
+      localStorage.removeItem("superTopupUser");
+      if (typeof renderAllUI === "function") renderAllUI();
+    } catch (err) {
+      alert("Logout Error: " + (err && err.message ? err.message : err));
+    }
+  };
+
+  window.addUserPhoneNumber = function (prefillPhone) {
+    const current = JSON.parse(localStorage.getItem("superTopupUser") || "null") || {};
+    const initialVal = prefillPhone || current.phone || "";
+    const input = prompt("আপনার ১১ সংখ্যার মোবাইল নম্বর লিখুন (যেমন: 01823742849):", initialVal);
+    if (input === null) return;
+
+    const cleaned = input.trim();
+    if (!/^01[3-9]\d{8}$/.test(cleaned)) {
+      alert("সঠিক ১১ সংখ্যার বাংলাদেশি মোবাইল নম্বর লিখুন (যেমন: 017xxxxxxxx)।");
+      return;
+    }
+
+    saveUserSession(auth.currentUser, cleaned);
+    alert("মোবাইল নম্বর সেভ হয়েছে: " + cleaned);
+  };
+
+  onAuthStateChanged(auth, (user) => {
+    if (user) {
+      saveUserSession(user);
+    } else if (typeof renderAllUI === "function") {
+      renderAllUI();
+    }
+  });
+</script>
+
+<script>
+  document.addEventListener("click", function (e) {
+    const btn = e.target.closest("button, a");
+    if (!btn) return;
+    const txt = (btn.innerText || "").trim().toLowerCase();
+
+    if (txt.includes("login with google") || (txt === "continue" && btn.closest("#vidAccountChooserOverlay"))) {
+      if (typeof window.firebaseGoogleSignIn === "function") {
+        e.preventDefault();
+        e.stopPropagation();
+        window.firebaseGoogleSignIn();
+      }
+    } else if (txt.includes("add phone") || txt.includes("মোবাইল নম্বর") || txt.includes("নম্বর যুক্ত")) {
+      if (typeof window.addUserPhoneNumber === "function") {
+        e.preventDefault();
+        e.stopPropagation();
+        window.addUserPhoneNumber();
+      }
+    }
+  }, true);
+</script>
 </body>
     </html>
