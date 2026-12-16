@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SUPER TOPUP - গেম টপআপ শপ</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: #f3f5fa;
+            color: #1e293b;
+            padding-bottom: 84px;
+        }
+        /* Top Header */
+        .topbar {
+            background: #ffffff;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 900;
+            font-size: 19px;
+            color: #1d4ed8;
+            letter-spacing: 0.4px;
+        }
+        .brand-badge {
+            background: linear-gradient(135deg, #ef4444, #f97316);
+            color: #fff;
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-weight: 700;
+        }
+        .help-chip {
+            background: #eef2ff;
+            color: #1d4ed8;
+            border: 1px solid #c7d2fe;
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .container {
+            max-width: 640px;
+            margin: 14px auto;
+            padding: 0 12px;
+        }
+
+        /* Banner */
+        .hero-banner {
+            background: linear-gradient(135deg, #1e3a8a, #2563eb, #0ea5e9);
+            color: #ffffff;
+            border-radius: 16px;
+            padding: 18px 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.22);
+        }
+        .hero-banner h2 {
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+        .hero-banner p {
+            font-size: 13px;
+            opacity: 0.95;
+            line-height: 1.5;
+        }
+        .offer-pill {
+            display: inline-block;
+            margin-top: 10px;
+            background: #facc15;
+            color: #0f172a;
+            font-size: 12px;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        /* Section Box */
+        .section-box {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+            border: 1px solid #e2e8f0;
+        }
+        .section-heading {
+            font-size: 15px;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .section-sub {
+            font-size: 11px;
+            color: #16a34a;
+            background: #dcfce7;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-weight: 700;
+        }
+
+        /* Category Grid */
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+        .cat-card {
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 10px 6px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .cat-card:hover {
+            border-color: #2563eb;
+        }
+        .cat-card.active {
+            background: #eff6ff;
+            border-color: #2563eb;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.16);
+        }
+        .cat-icon {
+            font-size: 22px;
+            margin-bottom: 5px;
+        }
+        .cat-title {
+            font-size: 12px;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.3;
+        }
+        .cat-tag {
+            display: inline-block;
+            margin-top: 4px;
+            font-size: 10px;
+            font-weight: 700;
+            color: #2563eb;
+            background: #dbeafe;
+            padding: 1px 6px;
+            border-radius: 999px;
+        }
+
+        /* Packages Grid */
+        .packages-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        .pkg-card {
+            border: 1.5px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 12px 10px;
+            background: #ffffff;
+            cursor: pointer;
+            transition: 0.2s;
+            position: relative;
+        }
+        .pkg-card:hover {
+            border-color: #2563eb;
+        }
+        .pkg-card.active {
+            border-color: #2563eb;
+            background: #eff6ff;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
+        }
+        .discount-badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: #fee2e2;
+            color: #dc2626;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 2px 6px;
+            border-radius: 6px;
+        }
+        .pkg-name {
+            font-size: 13px;
+            font-weight: 800;
+            color: #0f172a;
+            padding-right: 42px;
+            margin-bottom: 6px;
+        }
+        .pkg-price-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .pkg-price {
+            font-size: 15px;
+            font-weight: 900;
+            color: #1d4ed8;
+        }
+        .pkg-old-price {
+            font-size: 11px;
+            color: #94a3b8;
+            text-decoration: line-through;
+        }
+
+        /* Inputs */
+        .input-group {
+            margin-bottom: 12px;
+        }
+        .input-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: #334155;
+        }
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 15px;
+            outline: none;
+            background: #ffffff;
+            color: #0f172a;
+        }
+        input:focus {
+            border-color: #2563eb;
+        }
+
+        /* Payment */
+        .pay-methods {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .pay-btn {
+            flex: 1;
+            padding: 11px;
+            border-radius: 10px;
+            border: 1.5px solid #cbd5e1;
+            background: #f8fafc;
+            font-weight: 800;
+            font-size: 14px;
+            cursor: pointer;
+            color: #334155;
+        }
+        .pay-btn.active.bkash {
+            border-color: #e2136e;
+            background: #fdf2f8;
+            color: #be185d;
+        }
+        .pay-btn.active.nagad {
+            border-color: #f97316;
+            background: #fff7ed;
+            color: #c2410c;
+        }
+        .pay-box {
+            background: #f8fafc;
+            border: 1px dashed #94a3b8;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 12px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        .num-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            padding: 8px 12px;
+            border-radius: 8px;
+            margin: 8px 0;
+            font-size: 16px;
+            font-weight: 900;
+            color: #0f172a;
+        }
+        .copy-btn {
+            background: #1d4ed8;
+            color: #ffffff;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .summary-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #eff6ff;
+            padding: 10px 12px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .summary-amount {
+            font-size: 16px;
+            font-weight: 900;
+            color: #15803d;
+        }
+
+        .order-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #1d4ed8, #2563eb);
+            color: #ffffff;
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+        }
+
+        /* Channels & Support Box */
+        .support-card {
+            background: #1e293b;
+            color: #f8fafc;
+            border-radius: 16px;
+            padding: 16px;
+            text-align: center;
+        }
+        .support-card p {
+            font-size: 13px;
+            margin-bottom: 12px;
+            line-height: 1.6;
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .btn-wa {
+            background: #22c55e;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 800;
+        }
+        .btn-tg {
+            background: #0ea5e9;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 800;
+        }
+        .btn-call {
+            background: #3b82f6;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #ffffff;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0;
+            z-index: 60;
+        }
+        .nav-item {
+            text-decoration: none;
+            color: #475569;
+            font-size: 11px;
+            font-weight: 700;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+        .nav-item span:first-child {
+            font-size: 17px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="topbar" id="top">
+    <div class="brand-logo">
+        <span>⚡ SUPER TOPUP</span>
+        <span class="brand-badge">-25% OFF</span>
+    </div>
+    <a class="help-chip" href="tel:01823742849">📞 01823742849</a>
+</div>
+
+<div class="container">
+    <div class="hero-banner">
+        <h2>SUPER TOPUP — ফাস্ট টপআপ শপ</h2>
+        <p>বাংলাদেশের সব প্যাকেজে ২৫% কম দামে দ্রুত টপআপ সেবা। বিকাশ ও নগদে পেমেন্ট করুন।</p>
+        <div class="offer-pill">🔥 ২৫% ডিসকাউন্ট প্রাইস • ৳ BDT</div>
+    </div>
+
+    <!-- ১. ক্যাটাগরি নির্বাচন -->
+    <div class="section-box" id="categories">
+        <div class="section-heading">
+            <span>১. ক্যাটাগরি বেছে নিন</span>
+            <span class="section-sub">২৫% কম দাম</span>
+        </div>
+
+        <div class="category-grid">
+            <div class="cat-card active" onclick="selectCategory(this, 'uid_bd', 'Uid Topup [BD]')">
+                <div class="cat-icon">💎</div>
+                <div class="cat-title">Uid Topup [BD]</div>
+                <div class="cat-tag">BD ID</div>
+            </div>
+            <div class="cat-card" onclick="selectCategory(this, 'weekly_monthly', 'Weekly Monthly [BD]')">
+                <div class="cat-icon">🎟️</div>
+                <div class="cat-title">Weekly Monthly [BD]</div>
+                <div class="cat-tag">মেম্বারশিপ</div>
+            </div>
+            <div class="cat-card" onclick="selectCategory(this, 'discount_offer', 'DISCOUNT OFFER')">
+                <div class="cat-icon">🏷️</div>
+                <div class="cat-title">DISCOUNT OFFER</div>
+                <div class="cat-tag">অফার</div>
+            </div>
+            <div class="cat-card" onclick="selectCategory(this, 'weekly_lite', 'Weekly Lite BD')">
+                <div class="cat-icon">⚡</div>
+                <div class="cat-title">Weekly Lite BD</div>
+                <div class="cat-tag">লাইট</div>
+            </div>
+            <div class="cat-card" onclick="selectCategory(this, 'level_up', 'LEVEL UP PASS')">
+                <div class="cat-icon">🚀</div>
+                <div class="cat-title">LEVEL UP PASS</div>
+                <div class="cat-tag">লেভেল</div>
+            </div>
+            <div class="cat-card" onclick="selectCategory(this, 'friday_offer', 'FRIDAY OFFER')">
+                <div class="cat-icon">👑</div>
+                <div class="cat-title">FRIDAY OFFER</div>
+                <div class="cat-tag">স্পেশাল</div>
+            </div>
+            <div class="cat-card" onclick="selectCategory(this, 'indonesia_id', 'Indonesia Server (IDECODE)')">
+                <div class="cat-icon">🇮🇩</div>
+                <div class="cat-title">Indonesia Server (IDECODE)</div>
+                <div class="cat-tag">ID সার্ভার</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ২. প্যাকেজ নির্বাচন -->
+    <div class="section-box" id="packages">
+        <div class="section-heading">
+            <span>২. <span id="activeCatTitle">Uid Topup [BD]</span> প্যাকেজ</span>
+            <span class="section-sub">২৫% ছাড়</span>
+        </div>
+        <div class="packages-grid" id="packageContainer"></div>
+    </div>
+
+    <!-- ৩. প্লেয়ার আইডি ও পেমেন্ট -->
+    <div class="section-box" id="checkout">
+        <div class="section-heading">
+            <span>৩. Player UID ও পেমেন্ট</span>
+            <span class="section-sub">bKash / Nagad</span>
+        </div>
+
+        <div class="input-group">
+            <label for="playerUid">Player UID *</label>
+            <input type="number" id="playerUid" placeholder="এখানে আপনার Player UID লিখুন">
+        </div>
+
+        <div class="pay-methods">
+            <button type="button" class="pay-btn bkash active" onclick="selectPay(this, 'bKash')">bKash</button>
+            <button type="button" class="pay-btn nagad" onclick="selectPay(this, 'Nagad')">Nagad</button>
+        </div>
+
+        <div class="pay-box">
+            <div>নিচের <strong id="payMethodLabel">bKash</strong> নম্বরে <strong id="payAmountLabel">0</strong> টাকা <strong>Send Money</strong> করুন:</div>
+            <div class="num-row">
+                <span id="adminPayNumber">01823742849</span>
+                <button type="button" class="copy-btn" onclick="copyAdminNumber()">কপি করুন</button>
+            </div>
+            <div style="font-size: 11.5px; color: #475569;">* এই নম্বরে (01823742849) বিকাশ ও নগদ চালু আছে। টাকা পাঠিয়ে নিচে আপনার নম্বর ও Transaction ID দিন।</div>
+        </div>
+
+        <div class="input-group">
+            <label for="senderNum">যে নম্বর থেকে টাকা পাঠিয়েছেন *</label>
+            <input type="text" id="senderNum" placeholder="যেমন: 01823742849">
+        </div>
+
+        <div class="input-group">
+            <label for="trxId">Transaction ID *</label>
+            <input type="text" id="trxId" placeholder="যেমন: 9H7G6F5D">
+        </div>
+
+        <div class="summary-line">
+            <span id="summaryPkg">প্যাকেজ: সিলেক্ট করুন</span>
+            <span class="summary-amount">৳ <span id="summaryPrice">0</span></span>
+        </div>
+
+        <button type="button" class="order-btn" onclick="submitOrder()">অর্ডার কনফার্ম করুন ✅</button>
+    </div>
+
+    <!-- চ্যানেল ও সাপোর্ট -->
+    <div class="support-card" id="support">
+        <p><strong>SUPER TOPUP অফিশিয়াল চ্যানেল ও সাপোর্ট</strong><br>
+        নতুন অফার ও আপডেট পেতে চ্যানেলে যুক্ত হন। সমস্যা হলে কল/WhatsApp করুন: <strong>01823742849</strong></p>
+        <div class="btn-group">
+            <a class="btn-wa" href="https://whatsapp.com/channel/0029VbCU8E1CRs1lck9QPS2j" target="_blank">WhatsApp Channel</a>
+            <a class="btn-tg" href="https://t.me/rootphone100" target="_blank">Telegram Channel</a>
+            <a class="btn-call" href="tel:01823742849">কল করুন</a>
+        </div>
+    </div>
+</div>
+
+<div class="bottom-nav">
+    <a class="nav-item" href="#top"><span>🏠</span><span>Home</span></a>
+    <a class="nav-item" href="#categories"><span>💎</span><span>TopUp</span></a>
+    <a class="nav-item" href="#checkout"><span>💳</span><span>Pay</span></a>
+    <a class="nav-item" href="#support"><span>📢</span><span>Channels</span></a>
+</div>
+
+<script>
+    const ADMIN_PHONE = "01823742849";
+    const ADMIN_WA = "8801823742849";
+
+    const categoryPackages = {
+        uid_bd: [
+            { name: "50 Diamond", price: 26, oldPrice: 35 },
+            { name: "115 Diamond", price: 62, oldPrice: 83 },
+            { name: "240 Diamond", price: 120, oldPrice: 160 },
+            { name: "355 Diamond", price: 178, oldPrice: 237 },
+            { name: "480 Diamond", price: 237, oldPrice: 316 },
+            { name: "505 Diamond", price: 252, oldPrice: 336 },
+            { name: "610 Diamond", price: 300, oldPrice: 400 },
+            { name: "850 Diamond", price: 419, oldPrice: 558 },
+            { name: "1090 Diamond", price: 537, oldPrice: 716 },
+            { name: "1240 Diamond", price: 600, oldPrice: 800 },
+            { name: "2530 Diamond", price: 1200, oldPrice: 1600 },
+            { name: "5060 Diamond", price: 2400, oldPrice: 3200 }
+        ],
+        weekly_monthly: [
+            { name: "Weekly", price: 119, oldPrice: 158 },
+            { name: "Monthly", price: 555, oldPrice: 740 },
+            { name: "2x Weekly", price: 237, oldPrice: 316 },
+            { name: "3x Weekly", price: 356, oldPrice: 474 },
+            { name: "5x Weekly", price: 540, oldPrice: 720 },
+            { name: "2x Monthly", price: 1013, oldPrice: 1350 }
+        ],
+        discount_offer: [
+            { name: "1240 Diamond Offer", price: 1110, oldPrice: 1480 },
+            { name: "2530 Diamond Offer", price: 1268, oldPrice: 1690 },
+            { name: "5060 Diamond Offer", price: 2528, oldPrice: 3370 },
+            { name: "Weekly + Monthly", price: 563, oldPrice: 750 }
+        ],
+        weekly_lite: [
+            { name: "2x Weekly Lite", price: 68, oldPrice: 90 },
+            { name: "3x Weekly Lite", price: 101, oldPrice: 135 },
+            { name: "5x Weekly Lite", price: 169, oldPrice: 225 }
+        ],
+        level_up: [
+            { name: "Level Up Pass All (1210 Diamond)", price: 336, oldPrice: 448 },
+            { name: "Level Up Pass - Level 10", price: 135, oldPrice: 180 },
+            { name: "Level Up Pass - Level 30", price: 270, oldPrice: 360 }
+        ],
+        friday_offer: [
+            { name: "3550 Diamond Friday", price: 1275, oldPrice: 1700 },
+            { name: "5060 Diamond Friday", price: 2340, oldPrice: 3120 },
+            { name: "Weekly + Monthly Friday", price: 540, oldPrice: 720 },
+            { name: "2x Monthly Friday", price: 974, oldPrice: 1299 }
+        ],
+        indonesia_id: [
+            { name: "70 Diamond (ID)", price: 66, oldPrice: 88 },
+            { name: "140 Diamond (ID)", price: 131, oldPrice: 175 },
+            { name: "355 Diamond (ID)", price: 269, oldPrice: 358 },
+            { name: "720 Diamond (ID)", price: 611, oldPrice: 815 },
+            { name: "Weekly (ID)", price: 194, oldPrice: 259 },
+            { name: "Monthly (ID)", price: 574, oldPrice: 765 }
+        ]
+    };
+
+    let currentCategoryKey = "uid_bd";
+    let currentCategoryLabel = "Uid Topup [BD]";
+    let chosenPackage = null;
+    let chosenPrice = 0;
+    let chosenPayMethod = "bKash";
+
+    function renderPackages() {
+        const container = document.getElementById("packageContainer");
+        const list = categoryPackages[currentCategoryKey] || [];
+        container.innerHTML = "";
+        chosenPackage = null;
+        chosenPrice = 0;
+        updateSummary();
+
+        list.forEach((item) => {
+            const card = document.createElement("div");
+            card.className = "pkg-card";
+            card.innerHTML = `
+                <span class="discount-badge">-25%</span>
+                <div class="pkg-name">${item.name}</div>
+                <div class="pkg-price-row">
+                    <span class="pkg-price">৳ ${item.price}</span>
+                    <span class="pkg-old-price">৳ ${item.oldPrice}</span>
+                </div>
+            `;
+            card.onclick = function () {
+                document.querySelectorAll(".pkg-card").forEach(el => el.classList.remove("active"));
+                card.classList.add("active");
+                chosenPackage = `${item.name} (${currentCategoryLabel})`;
+                chosenPrice = item.price;
+                updateSummary();
+            };
+            container.appendChild(card);
+        });
+    }
+
+    function selectCategory(el, key, label) {
+        document.querySelectorAll(".cat-card").forEach(c => c.classList.remove("active"));
+        el.classList.add("active");
+        currentCategoryKey = key;
+        currentCategoryLabel = label;
+        document.getElementById("activeCatTitle").innerText = label;
+        renderPackages();
+    }
+
+    function selectPay(btn, method) {
+        document.querySelectorAll(".pay-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        chosenPayMethod = method;
+        document.getElementById("payMethodLabel").innerText = method;
+    }
+
+    function updateSummary() {
+        document.getElementById("summaryPkg").innerText = chosenPackage ? `প্যাকেজ: ${chosenPackage}` : "প্যাকেজ: সিলেক্ট করুন";
+        document.getElementById("summaryPrice").innerText = chosenPrice;
+        document.getElementById("payAmountLabel").innerText = chosenPrice;
+    }
+
+    function copyAdminNumber() {
+        navigator.clipboard.writeText(ADMIN_PHONE);
+        alert("নম্বর কপি হয়েছে: " + ADMIN_PHONE);
+    }
+
+    function submitOrder() {
+        const uid = document.getElementById("playerUid").value.trim();
+        const sender = document.getElementById("senderNum").value.trim();
+        const trx = document.getElementById("trxId").value.trim();
+
+        if (!chosenPackage) {
+            alert("দয়া করে একটি প্যাকেজ সিলেক্ট করুন!");
+            return;
+        }
+        if (!uid) {
+            alert("দয়া করে Player UID লিখুন!");
+            return;
+        }
+        if (!sender || !trx) {
+            alert("দয়া করে আপনার পেমেন্ট নম্বর এবং Transaction ID দিন!");
+            return;
+        }
+
+        const msg = `*SUPER TOPUP - নতুন অর্ডার!* ⚡%0A%0A` +
+                    `*ক্যাটাগরি:* ${currentCategoryLabel}%0A` +
+                    `*প্যাকেজ:* ${chosenPackage}%0A` +
+                    `*মোট টাকা:* ${chosenPrice} ৳%0A` +
+                    `*Player UID:* ${uid}%0A` +
+                    `*পেমেন্ট মাধ্যম:* ${chosenPayMethod}%0A` +
+                    `*প্রেরকের নম্বর:* ${sender}%0A` +
+                    `*Transaction ID:* ${trx}`;
+
+        window.open(`https://wa.me/${ADMIN_WA}?text=${msg}`, "_blank");
+    }
+
+    renderPackages();
+</script>
+
+</body>
+</html>
